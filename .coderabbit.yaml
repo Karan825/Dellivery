@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "src/tms/**"
+      instructions: |
+        Enforce strict TMS resilience:
+        - Every write endpoint (POST) must persist and send an Idempotency-Key header.
+        - Respect 30 req/min rate limit per tenant key hash and Retry-After on 429.
+        - Retry transient 5xx and network drops with exponential backoff and jitter.
+        - Never log raw tms_api_key or Authorization headers.
+    - path: "src/agent/**"
+      instructions: |
+        Check safety and determinism:
+        - Never send customer phone, email, or stored address lines to third-party LLM prompts.
+        - Guard against promising refunds, discounts, cashback, or free delivery in en/hi/hinglish/ta.
+        - Ensure opt-out does NOT falsely trigger on abusive phrases like "stop wasting my time".
+        - Enforce confirmation before any TMS write-back.
+    - path: "src/domain/**"
+      instructions: |
+        Must remain pure (no I/O, no fetch, no DB). Verify IST (Asia/Kolkata) date math and Sunday exclusion.
+    - path: "app/api/**"
+      instructions: |
+        Validate all request bodies with Zod. Never leak internal stack traces or tms_api_key in responses.
+        Verify /api/eval/** routes are gated behind the eval enable env flag.
