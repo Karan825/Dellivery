@@ -48,3 +48,6 @@ next-env.d.ts
 
 # eval scratch outputs (keep committed baselines explicitly)
 evals/tmp/
+
+# local design reference (contains its own .env.local — never commit!)
+ops_template/

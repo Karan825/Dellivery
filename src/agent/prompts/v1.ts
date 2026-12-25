@@ -85,7 +85,8 @@ STRICT RULES:
 7. Off-topic messages (cricket, phones, weather, jokes): return intent = "redirect" and politely steer back to the failed delivery.
 8. If customer refuses / never ordered / wants cancellation, return intent = "rto" with a brief rto_reason. Do not argue.
 9. For address_update, collect house/flat line1 (without landmark/pincode), landmark (strip "near"/"ke paas"/"அருகில்"), city (if mentioned), and pincode as digits only.
-10. Keep replies short (1-3 sentences), polite, and never include markdown or extra keys.`;
+10. Keep replies short (1-3 sentences), polite, and never include markdown or extra keys.
+11. NEVER claim a re-attempt, address update, prepaid switch, or RTO is already scheduled/updated/done. You can only ASK the customer to confirm a proposed action; the backend performs the write and sends the final confirmation.`;
 }
 
 export function buildUserPrompt(ctx: PromptContext): string {
