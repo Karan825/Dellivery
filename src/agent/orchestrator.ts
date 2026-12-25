@@ -542,7 +542,17 @@ export async function handleCustomerTurn(params: {
             resolvedAt: now,
         });
     }
-
+    if (decision.intent === "confirm") {
+        const validDates = getValidReattemptDates(now).join(", ");
+        const clarify: Record<Language, string> = {
+            en: `I don't have a valid change ready to confirm yet. Please share a valid option (valid dates: ${validDates}).`,
+            hinglish: `Abhi koi valid request confirm hone ke liye ready nahi hai. Please sahi date/option batayein (valid dates: ${validDates}).`,
+            hi: `अभी कोई मान्य अनुरोध पुष्टि के लिए तैयार नहीं है। कृपया सही तिथि/विकल्प बताएं (मान्य तिथियाँ: ${validDates})।`,
+            ta: `உறுதிப்படுத்த இன்னும் சரியான கோரிக்கை இல்லை. தயவுசெய்து சரியான தேதி/விருப்பத்தை அனுப்பவும் (சரியான தேதிகள்: ${validDates}).`,
+        };
+        const nextState = assertTransition(conv.state, "COLLECTING");
+        return replyAndSave(nextState, clarify[lang], { pendingAction: null });
+    }
     if (decision.intent === "reattempt" && allowedActions.includes("reattempt")) {
         const dateCheck =
             typeof decision.extracted.day_offset === "number"
@@ -553,9 +563,16 @@ export async function handleCustomerTurn(params: {
 
         if (!dateCheck || !dateCheck.ok || !decision.extracted.slot) {
             const nextState = assertTransition(conv.state, "COLLECTING");
+            const validDates = getValidReattemptDates(now).join(", ");
+            const sundayMsg: Record<Language, string> = {
+                en: `Sundays are not available. Valid dates: ${validDates}. Which date and slot works?`,
+                hinglish: `Sunday ko delivery available nahi hai. Valid dates: ${validDates}. Kaunsi date aur slot theek rahega?`,
+                hi: `रविवार को डिलीवरी उपलब्ध नहीं है। मान्य तिथियाँ: ${validDates}। कौन सी तिथि और स्लॉट ठीक रहेगा?`,
+                ta: `ஞாயிற்றுக்கிழமை டெலிவரி இல்லை. சரியான தேதிகள்: ${validDates}. எந்த தேதி மற்றும் நேரம் சரி?`,
+            };
             const reasonMsg =
                 dateCheck && !dateCheck.ok && dateCheck.reason === "IS_SUNDAY"
-                    ? `Sundays are not available. Valid dates: ${getValidReattemptDates(now).join(", ")}. Which date and slot works?`
+                    ? sundayMsg[lang]
                     : replyText;
             return replyAndSave(nextState, reasonMsg);
         }
