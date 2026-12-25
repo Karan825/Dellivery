@@ -612,10 +612,14 @@ export async function handleCustomerTurn(params: {
 
         if (!pinCheck.valid || !pinCheck.serviceable) {
             const nextState = assertTransition(conv.state, "COLLECTING");
-            return replyAndSave(
-                nextState,
-                `Sorry, pincode ${pin} is ${!pinCheck.valid ? "invalid" : "not serviceable"}. Please share a valid serviceable 6-digit pincode.`
-            );
+            const invalidPin = !pinCheck.valid;
+            const pinMsg: Record<Language, string> = {
+                en: `Sorry, pincode ${pin} is ${invalidPin ? "invalid" : "not serviceable"}. Please share a valid serviceable 6-digit pincode.`,
+                hinglish: `Maaf kijiye, pincode ${pin} ${invalidPin ? "galat" : "serviceable nahi"} hai. Please sahi serviceable 6-digit pincode bhej dijiye.`,
+                hi: `क्षमा करें, पिनकोड ${pin} ${invalidPin ? "अमान्य" : "सेवा योग्य नहीं"} है। कृपया सही 6 अंकों का सेवा योग्य पिनकोड भेजें।`,
+                ta: `மன்னிக்கவும், பின்கோடு ${pin} ${invalidPin ? "தவறானது" : "சேவைக்கு உட்பட்டது அல்ல"}. சரியான 6 இலக்க பின்கோடை அனுப்பவும்.`,
+            };
+            return replyAndSave(nextState, pinMsg[lang]);
         }
 
         const line1 = decision.extracted.line1?.trim();
